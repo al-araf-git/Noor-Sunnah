@@ -16,6 +16,7 @@
   --font-body: "Anek Latin", "Noto Serif Bengali", sans-serif;
   --font-arabic: "Amiri", serif;
   --breakpoint-xs: 26rem;
+  --breakpoint-nav: 72rem;
 }
 
 @layer base {
@@ -40,7 +41,7 @@
   .link:hover { text-decoration-thickness: 3px; }
 
   /* ---------- top bar ---------- */
-  .menu { display: flex; gap: clamp(.25rem, 1.4vw, 1.25rem); }
+  .menu { display: flex; gap: clamp(0rem, .6vw, .9rem); }
   .menu a { position: relative; display: flex; align-items: center; min-height: 2.75rem; padding-inline: .5rem; white-space: nowrap; transition: color .2s; }
   .menu a:hover { color: var(--color-lamp); }
   .menu a::after { content: ""; position: absolute; inset: auto .5rem .35rem; height: 3px; background: var(--color-lamp); scale: 0 1; transform-origin: 0 50%; transition: scale .3s cubic-bezier(.2,.8,.2,1); }
@@ -50,14 +51,60 @@
   .menu-btn span + span { translate: 0 5px; }
   .menu-btn[aria-expanded="true"] span { translate: 0 0; rotate: 45deg; }
   .menu-btn[aria-expanded="true"] span + span { rotate: -45deg; }
-  @media (width < 48rem) {
+  @media (width < 72rem) {
     .menu { position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; max-height: calc(100svh - 4rem); overflow-y: auto; padding: .25rem 1.25rem 1.25rem; background: var(--color-bottle); box-shadow: 0 100svh 0 100svh #041914b0; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .4s cubic-bezier(.3,.7,.2,1), visibility 0s .4s; }
     .menu.is-open { clip-path: inset(0 0 -100svh 0); visibility: visible; transition-delay: 0s; }
-    .menu a { min-height: 3.5rem; padding-inline: 0; font-family: var(--font-display); font-size: 1.5rem; border-bottom: 1px solid #ffffff26; }
+    .menu a { min-height: 3.25rem; padding-inline: 0; font-family: var(--font-display); font-size: 1.5rem; border-bottom: 1px solid #ffffff26; }
     .menu a:last-child { border: 0; font-size: 1.125rem; }
     .menu a::after { display: none; }
     .menu a[aria-current] { color: var(--color-lamp); }
   }
+
+  /* ---------- logo ---------- */
+  .logo { position: relative; display: block; border-radius: 50%; background: #000; }
+  .logo img { position: absolute; inset: 3%; width: 94%; height: 94%; max-width: none; }
+  .logo img + img { inset: -4%; width: 108%; height: 108%; }
+  .logo img:first-child { transition: rotate 1.4s cubic-bezier(.3,.7,.2,1); }
+  a:hover > .logo img:first-child, a:hover > .logo { rotate: none; }
+  a:hover > .logo img:first-child { rotate: 90deg; }
+  .logo-big img:first-child { animation: turn 60s linear infinite; }
+  .logo-big img, .logo-big img + img { inset: 4%; width: 92%; height: 92%; }
+  @keyframes turn { to { transform: rotate(1turn); } }
+
+  /* ---------- all goods ---------- */
+  .goods { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 1.5rem; font-size: clamp(1.75rem, 4.3vw, 3.9rem); line-height: 1.25; }
+  .goods a { display: block; padding-block: .12em; background: linear-gradient(var(--color-lamp), var(--color-lamp)) 0 92% / 0 3px no-repeat; transition: color .25s, translate .35s cubic-bezier(.2,.9,.3,1), background-size .35s; }
+  .goods a:hover { color: var(--color-lamp); translate: .3em 0; }
+  @media (width >= 48rem) { .goods { grid-template-columns: repeat(4, auto); justify-content: space-between; } }
+
+  /* ---------- pagri, abaya, counter ---------- */
+  .stage-3d { cursor: grab; touch-action: pan-y; }
+  .stage-3d:active { cursor: grabbing; }
+  .pagri-word { font-size: clamp(6.5rem, 31vw, 13rem); line-height: .95; margin-inline-start: -.04em; }
+  .pagri-word:lang(bn), :lang(bn) .pagri-word { font-size: clamp(5.6rem, 27vw, 11rem); line-height: 1.25; }
+  @media (width >= 48rem) { .pagri-word { font-size: clamp(7.5rem, 17.4vw, 17.5rem); align-self: end; } :lang(bn) .pagri-word { font-size: clamp(7rem, 15vw, 14rem); } }
+  .cloth { width: 2.75rem; height: 2.75rem; border-radius: .2rem; background: linear-gradient(var(--b), var(--b)) 0 100% / 100% 22% no-repeat var(--a); box-shadow: inset 0 0 0 1px #0004; transition: translate .25s cubic-bezier(.2,1.6,.4,1); }
+  .cloth:hover { translate: 0 -3px; }
+  .cloth[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--g), 0 0 0 6px var(--color-bottle); }
+  .abaya-rail { position: relative; }
+  .abaya-rail::before { content: ""; position: absolute; left: -100vw; width: 300vw; top: var(--rail, 4.6%); translate: 0 -50%; height: .5rem; background: linear-gradient(#f7dd84, #d8a92f 45%, #7e5a12); }
+  .on-dark :focus-visible { outline-color: #ffd90f; }
+  .shelf { display: grid; row-gap: 3.5rem; }
+  .good canvas { display: block; width: 100%; height: 19rem; background: radial-gradient(46% 62% at 50% 62%, #8a6a2199, #3a2b0c55 55%, #0000); }
+  .good > div { position: relative; padding-top: 1.75rem; }
+  .good > div::before { content: ""; position: absolute; top: 0; left: -100vw; width: 300vw; height: .5rem; background: linear-gradient(#fff6, #cfe6df55 30%, #6f8f8644); border-top: 1px solid #ffffffa0; }
+  .good h3 { font-size: clamp(2rem, 3.4vw, 3rem); }
+  .good p { margin-block: .6rem .9rem; max-width: 27rem; }
+  .good .link { display: inline-block; padding-block: .5rem; }
+  @media (width >= 48rem) { .shelf { grid-template-columns: 1.55fr 1fr 1.25fr; column-gap: 2.5rem; } .good canvas { height: clamp(20rem, 36vw, 32rem); } }
+  .tasbih { position: relative; display: block; width: 100%; max-width: 40rem; margin-inline: auto; aspect-ratio: 1 / 1.16; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: #0000; }
+  .tasbih img { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; opacity: .5; rotate: var(--turn, 0deg); transition: rotate .6s cubic-bezier(.2,1.3,.4,1); }
+  .tasbih canvas { position: absolute; left: 13%; top: 11%; width: 74%; height: 89%; }
+  .tasbih-count { position: absolute; inset: 28% 26% auto; display: grid; justify-items: center; line-height: 1.2; }
+  .tasbih-count b { font-size: clamp(3.2rem, 9vw, 6.5rem); font-weight: 600; line-height: 1; font-synthesis: none; }
+  .tasbih-count .font-arabic { margin-top: .3em; font-size: clamp(1.25rem, 2.6vw, 2rem); line-height: 1.6; color: #ffd90f; }
+  .tick { animation: tick .3s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes tick { from { scale: .82; } }
 
   /* ---------- the wall ---------- */
   .wall { display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: var(--row); background: var(--color-bottle-deep); }

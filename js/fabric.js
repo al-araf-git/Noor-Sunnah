@@ -508,5 +508,5 @@
     };
   }
 
-  window.Fabric = { topiSprites, TopiStage, RumalStage };
+  window.Fabric = { topiSprites, TopiStage, RumalStage, whileVisible };
 })();

@@ -40,6 +40,10 @@
       dyes: [['#6b1b35', '#e6d6cf', '#4a1024', 'Maroon', 'মেরুন'], ['#a8736b', '#f0e2d8', '#1f1d1d', 'Rose', 'গোলাপি'], ['#4a332c', '#e6ddd0', '#33211c', 'Brown', 'খয়েরি']],
       shots: [['Maroon Pakistani rumal worn round the shoulders', 'গায়ে জড়ানো মেরুন পাকিস্তানি রুমাল'], ['Rose Pakistani rumal with black tassels, worn', 'কালো ঝালরের গোলাপি পাকিস্তানি রুমাল'], ['Brown Pakistani rumal worn as a shawl', 'চাদরের মতো পরা খয়েরি পাকিস্তানি রুমাল']] }
   };
+  const PAGRI = [['#f1efe8', 'White', 'সাদা'], ['#17181a', 'Black', 'কালো'], ['#17563f', 'Green', 'সবুজ'], ['#7a1a36', 'Maroon', 'মেরুন'], ['#b9905e', 'Camel', 'বাদামি']];
+  const ABAYA = [['#17181a', '#d9ab3f', 'Black and gold', 'কালো-সোনালি'], ['#17181a', '#dcdde0', 'Black and silver', 'কালো-রুপালি'], ['#4d1730', '#e0b86a', 'Maroon', 'মেরুন'], ['#1d3357', '#cfd6e2', 'Navy', 'নেভি ব্লু'], ['#7a6a5c', '#f0e2c4', 'Mocha', 'মোকা']];
+  const TASBIH = { album: 35, set: '765125005770463', shots: [['Wood-finish digital tasbih with a compass and red tassel', 'কম্পাস ও লাল ঝালরসহ কাঠের রঙের ডিজিটাল তাসবিহ'], ['Three small digital counters in blue, red and turquoise', 'নীল, লাল ও ফিরোজা রঙের তিনটি ছোট ডিজিটাল তাসবিহ'], ['Dark wood digital tasbih with a red tassel', 'লাল ঝালরসহ গাঢ় কাঠের রঙের ডিজিটাল তাসবিহ']] };
+  const ASK = { attar: ['your attars', 'আতর'], surma: ['surma', 'সুরমা'], miswak: ['miswak', 'মেসওয়াক'], tasbih: ['your tasbihs', 'তাসবিহ'] };
   const album = o => `https://www.facebook.com/media/set/?set=a.${o.set}&type=3`;
 
   const $ = s => document.querySelector(s);
@@ -191,6 +195,43 @@
     if (rumalStage) rumalStage.show(cloth.kind, { ground, thread, second }, unroll);
   }
 
+  /* ---------- Pagri, abaya, counter ---------- */
+  const G = window.Goods, pagriStage = G && G.Pagri($('#pagri-stage'), still), abayaStage = G && G.Abaya($('#abaya-stage'), still);
+  if (G) { G.Attar($('#attar-stage'), still); G.Surma($('#surma-stage'), still); G.Miswak($('#miswak-stage'), still); }
+  const worn = { pagri: 0, abaya: 0 };
+  function swatches(name, list, ground, show) {
+    list.forEach((c, i) => {
+      const b = el('button', { type: 'button', className: 'cloth' }), two = c.length > 3;
+      b.style.setProperty('--a', c[0]); b.style.setProperty('--b', two ? c[1] : c[0]); b.style.setProperty('--g', ground);
+      b.addEventListener('click', () => { worn[name] = i; show(c); goodsWords(); }); $(`#${name}-colours`).append(b);
+    });
+  }
+  swatches('pagri', PAGRI, '#f0c93a', c => pagriStage && pagriStage.show(c[0]));
+  swatches('abaya', ABAYA, '#c3d6da', c => abayaStage && abayaStage.show(c[0], c[1]));
+  const askFor = (en, b) => wa(bn ? `আসসালামু আলাইকুম। ${b} কী কী আছে দেখাবেন?` : `Assalamu alaikum. Can you show me ${en}?`);
+  const beads = G && G.Tasbih($('#tasbih-stage'), still); let told = 0;
+  const DHIKR = [['سُبْحَانَ اللهِ', 'SubhanAllah', 'সুবহানাল্লাহ'], ['الْحَمْدُ لِلَّهِ', 'Alhamdulillah', 'আলহামদুলিল্লাহ'], ['اللهُ أَكْبَرُ', 'Allahu Akbar', 'আল্লাহু আকবার']];
+  function countWords() {
+    const d = DHIKR[told <= 33 ? 0 : told <= 66 ? 1 : 2];
+    $('#tasbih-n').textContent = num(told); $('#tasbih-ar').textContent = d[0]; $('#tasbih-say').textContent = d[bn ? 2 : 1];
+    $('#tasbih-tap').setAttribute('aria-label', bn ? `${num(told)}, ${d[2]}। গুনতে চাপ দিন` : `${told}, ${d[1]}. Tap to count`);
+  }
+  $('#tasbih-tap').addEventListener('click', () => {
+    told = told >= 100 ? 1 : told + 1; if (beads) beads.count(); countWords();
+    $('#tasbih-ring').style.setProperty('--turn', (turns += 360 / 33) + 'deg');
+    const n = $('#tasbih-n'); n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick');
+    if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(told % 33 ? 10 : 45);
+  });
+  let turns = 0;
+  $('#tasbih-reset').addEventListener('click', () => { told = 0; countWords(); });
+  function goodsWords() {
+    [['pagri', PAGRI], ['abaya', ABAYA]].forEach(([k, list]) => document.querySelectorAll(`#${k}-colours button`).forEach((b, i) => { b.title = list[i][list[i].length - (bn ? 1 : 2)]; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', i === worn[k]); }));
+    const p = PAGRI[worn.pagri], a = ABAYA[worn.abaya];
+    $('#pagri-ask').href = askFor(`pagris in ${p[1].toLowerCase()}`, `${p[2]} রঙের পাগড়ি`); $('#abaya-ask').href = askFor(`abayas in ${a[2].toLowerCase()}`, `${a[3]} রঙের আবায়া`);
+    document.querySelectorAll('[data-ask]').forEach(n => { n.href = askFor(...ASK[n.dataset.ask]); });
+    albumLink($('#tasbih-album'), TASBIH); photos($('#tasbih-photos'), 'tasbih', TASBIH); countWords();
+  }
+
   /* ---------- Star and cross tiles ---------- */
   function layTiles() {
     const svg = $('#tiling'), W = svg.clientWidth, H = svg.clientHeight, s = W < 700 ? 84 : 124, R = s / 2;
@@ -267,7 +308,7 @@
     const a = menu.querySelector(`[href="#${e.target.id}"]`); if (!a) return;
     if (e.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   }), { rootMargin: '-50% 0px -50% 0px' });
-  ['topi', 'rumal', 'shop', 'visit'].forEach(id => here.observe(document.getElementById(id)));
+  ['topi', 'pagri', 'rumal', 'abaya', 'counter', 'shop', 'visit'].forEach(id => here.observe(document.getElementById(id)));
 
   /* ---------- Language ---------- */
   document.querySelectorAll('[data-bn]').forEach(n => { n.dataset.en = n.innerHTML; });
@@ -276,7 +317,7 @@
     document.querySelectorAll('[data-bn]').forEach(n => { n.innerHTML = bn ? n.dataset.bn : n.dataset.en; });
     const b = $('#lang'); b.textContent = bn ? 'English' : 'বাংলা'; b.lang = bn ? 'en' : 'bn'; b.setAttribute('aria-label', bn ? 'View in English' : 'বাংলায় দেখুন');
     document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa(bn ? 'আসসালামু আলাইকুম।' : 'Assalamu alaikum.'); a.target = '_blank'; a.rel = 'noopener'; });
-    finderWords(); rumalWords(); drawSky(); buildWall();
+    finderWords(); rumalWords(); goodsWords(); drawSky(); buildWall();
     if (save) try { localStorage.setItem('lang', bn ? 'bn' : 'en'); } catch (e) { /* private mode */ }
   }
   $('#lang').addEventListener('click', () => { wall.classList.remove('is-lighting'); setLang(!bn, true); });
